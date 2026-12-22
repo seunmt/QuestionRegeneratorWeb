@@ -1,340 +1,421 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Question Regenerator Pro — Web</title>
-  <style>
-    :root {
-      --navy: #0B1F3A;
-      --teal: #0D9488;
-      --gold: #D4A017;
-      --bg: #0f172a;
-      --card: #1e293b;
-      --text: #e2e8f0;
-      --muted: #94a3b8;
-      --danger: #ef4444;
-      --ok: #10b981;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0; font-family: system-ui, Segoe UI, Arial, sans-serif;
-      background: var(--bg); color: var(--text); min-height: 100vh;
-      display: flex; flex-direction: column;
-    }
-    header {
-      background: var(--navy); border-bottom: 3px solid var(--teal);
-      padding: 14px 20px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
-    }
-    header h1 { margin: 0; font-size: 1.15rem; color: #fff; }
-    header .tag { color: var(--gold); font-size: 0.85rem; }
-    .layout { display: flex; flex: 1; min-height: 0; }
-    nav {
-      width: 220px; background: #111827; padding: 12px 8px;
-      border-right: 1px solid #334155; overflow-y: auto;
-    }
-    nav button {
-      display: block; width: 100%; text-align: left; margin: 4px 0;
-      background: transparent; border: none; color: var(--text);
-      padding: 10px 12px; border-radius: 8px; cursor: pointer; font-size: 0.9rem;
-    }
-    nav button:hover { background: #1f2937; }
-    nav button.active { background: var(--teal); color: #fff; font-weight: 600; }
-    nav .group { color: var(--muted); font-size: 0.7rem; letter-spacing: 0.06em;
-      margin: 14px 8px 4px; text-transform: uppercase; }
-    main { flex: 1; padding: 18px 22px; overflow-y: auto; }
-    .page { display: none; }
-    .page.active { display: block; }
-    .card {
-      background: var(--card); border-radius: 12px; padding: 16px;
-      margin-bottom: 14px; border: 1px solid #334155;
-    }
-    .card h2 { margin: 0 0 10px; font-size: 1.05rem; color: var(--gold); }
-    label { display: block; font-size: 0.8rem; color: var(--muted); margin: 8px 0 4px; }
-    input, select, textarea {
-      width: 100%; padding: 8px 10px; border-radius: 8px;
-      border: 1px solid #475569; background: #0f172a; color: var(--text);
-      font-size: 0.95rem;
-    }
-    textarea { min-height: 90px; resize: vertical; font-family: inherit; }
-    .row { display: flex; gap: 12px; flex-wrap: wrap; }
-    .row > * { flex: 1; min-width: 140px; }
-    .btn {
-      background: var(--teal); color: #fff; border: none; border-radius: 8px;
-      padding: 10px 16px; font-weight: 600; cursor: pointer; margin: 6px 6px 0 0;
-    }
-    .btn:hover { filter: brightness(1.08); }
-    .btn.secondary { background: #334155; }
-    .btn.gold { background: var(--gold); color: #111; }
-    .btn.danger { background: var(--danger); }
-    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .status { font-size: 0.85rem; color: var(--muted); margin-top: 8px; min-height: 1.2em; }
-    .status.ok { color: var(--ok); }
-    .status.err { color: var(--danger); }
-    pre, .out {
-      white-space: pre-wrap; background: #0f172a; border-radius: 8px;
-      padding: 12px; border: 1px solid #334155; max-height: 420px; overflow: auto;
-      font-size: 0.9rem; line-height: 1.45;
-    }
-    .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
-    .tabs button {
-      background: #334155; border: none; color: #fff; padding: 8px 12px;
-      border-radius: 8px; cursor: pointer;
-    }
-    .tabs button.active { background: var(--teal); }
-    .cbt-opt {
-      display: block; margin: 8px 0; padding: 10px 12px; background: #0f172a;
-      border-radius: 8px; border: 1px solid #475569; cursor: pointer;
-    }
-    .cbt-opt:hover, .cbt-opt.selected { border-color: var(--teal); background: #134e4a; }
-    footer {
-      background: var(--navy); color: var(--muted); font-size: 0.75rem;
-      padding: 10px 16px; text-align: center; border-top: 1px solid #334155;
-    }
-    footer a { color: var(--gold); text-decoration: none; }
-    .timer {
-      font-size: 1.6rem; font-weight: 700; color: var(--gold); letter-spacing: 0.05em;
-    }
-    .pill {
-      display: inline-block; background: #134e4a; color: #99f6e4;
-      padding: 2px 10px; border-radius: 999px; font-size: 0.75rem; margin-right: 6px;
-    }
-  </style>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Question Regenerator Pro — Web (Desktop Parity)</title>
+<style>
+:root{--navy:#0B1F3A;--teal:#0D9488;--gold:#D4A017;--bg:#0f172a;--card:#1e293b;--text:#e2e8f0;--muted:#94a3b8;--danger:#ef4444;--ok:#10b981}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column}
+header{background:var(--navy);border-bottom:3px solid var(--teal);padding:12px 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{margin:0;font-size:1.1rem;color:#fff}
+.tag{color:var(--gold);font-size:.8rem}
+.layout{display:flex;flex:1;min-height:0}
+nav{width:240px;background:#111827;padding:10px 8px;border-right:1px solid #334155;overflow-y:auto;flex-shrink:0}
+nav .group{color:var(--muted);font-size:.68rem;letter-spacing:.06em;margin:12px 8px 4px;text-transform:uppercase}
+nav button{display:block;width:100%;text-align:left;margin:3px 0;background:transparent;border:none;color:var(--text);padding:9px 11px;border-radius:8px;cursor:pointer;font-size:.86rem}
+nav button:hover{background:#1f2937}
+nav button.active{background:var(--teal);color:#fff;font-weight:600}
+main{flex:1;padding:16px 18px;overflow-y:auto}
+.page{display:none}.page.active{display:block}
+.card{background:var(--card);border-radius:12px;padding:14px;margin-bottom:12px;border:1px solid #334155}
+.card h2{margin:0 0 8px;font-size:1rem;color:var(--gold)}
+.card h3{margin:10px 0 6px;font-size:.92rem;color:#99f6e4}
+label{display:block;font-size:.78rem;color:var(--muted);margin:8px 0 3px}
+input,select,textarea{width:100%;padding:8px 10px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:var(--text);font-size:.92rem}
+textarea{min-height:80px;resize:vertical;font-family:inherit}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1;min-width:130px}
+.btn{background:var(--teal);color:#fff;border:none;border-radius:8px;padding:9px 14px;font-weight:600;cursor:pointer;margin:5px 5px 0 0}
+.btn:hover{filter:brightness(1.08)}.btn.secondary{background:#334155}.btn.gold{background:var(--gold);color:#111}.btn.danger{background:var(--danger)}.btn:disabled{opacity:.5;cursor:not-allowed}
+.status{font-size:.82rem;color:var(--muted);margin-top:6px;min-height:1.1em}.status.ok{color:var(--ok)}.status.err{color:var(--danger)}
+.out{white-space:pre-wrap;background:#0f172a;border-radius:8px;padding:11px;border:1px solid #334155;max-height:380px;overflow:auto;font-size:.88rem;line-height:1.45}
+.tabs{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px}
+.tabs button{background:#334155;border:none;color:#fff;padding:7px 11px;border-radius:8px;cursor:pointer;font-size:.82rem}
+.tabs button.active{background:var(--teal)}
+.cbt-opt{display:block;margin:7px 0;padding:9px 11px;background:#0f172a;border-radius:8px;border:1px solid #475569;cursor:pointer}
+.cbt-opt:hover,.cbt-opt.selected{border-color:var(--teal);background:#134e4a}
+.timer{font-size:1.5rem;font-weight:700;color:var(--gold)}
+.pill{display:inline-block;background:#134e4a;color:#99f6e4;padding:2px 9px;border-radius:999px;font-size:.72rem;margin:2px 4px 2px 0}
+.note{font-size:.8rem;color:var(--muted);border-left:3px solid var(--gold);padding:6px 10px;margin:8px 0;background:#0f172a;border-radius:0 8px 8px 0}
+footer{background:var(--navy);color:var(--muted);font-size:.72rem;padding:9px 14px;text-align:center;border-top:1px solid #334155}
+footer a{color:var(--gold);text-decoration:none}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:900px){.grid2{grid-template-columns:1fr}nav{width:200px}}
+table.simple{width:100%;border-collapse:collapse;font-size:.85rem}table.simple th,table.simple td{border:1px solid #475569;padding:6px 8px;text-align:left}table.simple th{background:#0f172a;color:var(--gold)}
+</style>
 </head>
 <body>
-  <header>
-    <h1>Question Regenerator Pro</h1>
-    <span class="tag">Web v3.23 · Offline-capable browser suite</span>
-    <span class="pill" id="ver-pill">…</span>
-  </header>
-  <div class="layout">
-    <nav id="nav">
-      <div class="group">Home</div>
-      <button class="nav-btn active" data-page="home">Dashboard</button>
-      <div class="group">Generate</div>
-      <button class="nav-btn" data-page="level">Level Generator</button>
-      <button class="nav-btn" data-page="lecture">Lecture Notes</button>
-      <button class="nav-btn" data-page="assignment">Assignments</button>
-      <div class="group">Student</div>
-      <button class="nav-btn" data-page="studio">Practice Studio</button>
-      <button class="nav-btn" data-page="session">Active Session (CBT)</button>
-      <div class="group">System</div>
-      <button class="nav-btn" data-page="help">Help Guide</button>
-      <button class="nav-btn" data-page="settings">Settings / API</button>
-      <button class="nav-btn" data-page="support">Support</button>
-    </nav>
-    <main>
-      <!-- HOME -->
-      <section class="page active" id="page-home">
-        <div class="card">
-          <h2>Welcome</h2>
-          <p>Generate curriculum-aligned questions, lecture notes and assignments. Students run timed CBT practice with auto-mark, weak-topic rebuild and spaced review.</p>
-          <p><span class="pill">Teachers</span> Level papers · Lectures · Assignments<br>
-             <span class="pill">Students</span> Practice Studio · Active CBT Session</p>
-          <button class="btn" onclick="go('level')">Open Level Generator</button>
-          <button class="btn gold" onclick="go('studio')">Student Practice</button>
-          <button class="btn secondary" onclick="go('settings')">API Settings</button>
-        </div>
-      </section>
-
-      <!-- LEVEL -->
-      <section class="page" id="page-level">
-        <div class="card">
-          <h2>Level Generator</h2>
-          <div class="row">
-            <div><label>Level / Exam</label><select id="lv-exam"></select></div>
-            <div><label>Subject</label><select id="lv-subject"></select></div>
-          </div>
-          <div class="row">
-            <div><label>Objectives</label><input id="lv-nobj" type="number" value="15" min="5" max="50" /></div>
-            <div><label>Theory</label><input id="lv-nth" type="number" value="3" min="0" max="10" /></div>
-          </div>
-          <label>Topics / notes (optional)</label>
-          <textarea id="lv-topics" placeholder="e.g. Quadratic equations; Circle theorems…"></textarea>
-          <button class="btn" id="lv-run">Generate paper</button>
-          <button class="btn secondary" onclick="downloadOut('level')">Download TXT</button>
-          <button class="btn secondary" onclick="downloadOut('level','docx')">Download DOCX</button>
-          <div class="status" id="lv-status"></div>
-        </div>
-        <div class="card">
-          <div class="tabs">
-            <button class="active" data-tab="lv-obj">Objectives</button>
-            <button data-tab="lv-th">Theory</button>
-            <button data-tab="lv-ans">Answers</button>
-          </div>
-          <div class="out" id="lv-obj">(Generate to populate)</div>
-          <div class="out" id="lv-th" style="display:none"></div>
-          <div class="out" id="lv-ans" style="display:none"></div>
-        </div>
-      </section>
-
-      <!-- LECTURE -->
-      <section class="page" id="page-lecture">
-        <div class="card">
-          <h2>Lecture Notes</h2>
-          <div class="row">
-            <div><label>Level</label><select id="ln-level"></select></div>
-            <div><label>Subject / Course</label><input id="ln-subject" value="Mathematics" /></div>
-          </div>
-          <label>Topic title</label>
-          <input id="ln-topic" placeholder="e.g. Quadratic equations" />
-          <label>Prompt notes / syllabus points</label>
-          <textarea id="ln-notes" placeholder="Key points the lecture must cover…"></textarea>
-          <button class="btn" id="ln-run">Prepare lecture notes</button>
-          <button class="btn secondary" onclick="downloadOut('lecture')">Download</button>
-          <div class="status" id="ln-status"></div>
-        </div>
-        <div class="card"><div class="out" id="ln-out">(Generate to populate)</div></div>
-      </section>
-
-      <!-- ASSIGNMENT -->
-      <section class="page" id="page-assignment">
-        <div class="card">
-          <h2>Assignments — Model answers + marking guide</h2>
-          <div class="row">
-            <div><label>Level</label><select id="asg-level"></select></div>
-            <div><label>Subject</label><input id="asg-subject" value="Mathematics" /></div>
-          </div>
-          <label>Assignment / classwork text</label>
-          <textarea id="asg-text" placeholder="Paste the assignment questions…"></textarea>
-          <button class="btn" id="asg-run">Solve + marking guide</button>
-          <button class="btn secondary" onclick="downloadOut('asg')">Download</button>
-          <div class="status" id="asg-status"></div>
-        </div>
-        <div class="card"><div class="out" id="asg-out">(Generate to populate)</div></div>
-      </section>
-
-      <!-- STUDIO -->
-      <section class="page" id="page-studio">
-        <div class="card">
-          <h2>Practice Studio</h2>
-          <div class="row">
-            <div><label>Level</label><select id="st-level"></select></div>
-            <div><label>Subject</label><select id="st-subject"></select></div>
-          </div>
-          <div class="row">
-            <div><label>Preset</label>
-              <select id="st-preset">
-                <option>Quick drill (10 Q · 15 min)</option>
-                <option selected>Standard pack (15 Q · 25 min)</option>
-                <option>WAEC-style objectives (50 Q · 60 min)</option>
-                <option>UTME mock block (40 Q · 60 min)</option>
-                <option>Theory depth (5 theory · 40 min)</option>
-                <option>Weak-topic rebuild (12 Q · 20 min)</option>
-              </select>
-            </div>
-            <div><label>Objectives</label><input id="st-nobj" type="number" value="15" /></div>
-            <div><label>Theory</label><input id="st-nth" type="number" value="3" /></div>
-            <div><label>Minutes</label><input id="st-mins" type="number" value="25" /></div>
-          </div>
-          <label>Topics / short notes (optional)</label>
-          <textarea id="st-notes" placeholder="Paste formulas, weak topics, or summary notes…"></textarea>
-          <button class="btn" id="st-run">Generate practice pack</button>
-          <button class="btn gold" onclick="go('session')">Open Active Session →</button>
-          <div class="status" id="st-status"></div>
-        </div>
-        <div class="card">
-          <div class="tabs">
-            <button class="active" data-tab="st-obj">Objectives</button>
-            <button data-tab="st-th">Theory</button>
-            <button data-tab="st-ans">Answer key</button>
-            <button data-tab="st-coach">Study coach</button>
-          </div>
-          <div class="out" id="st-obj">(Generate pack first)</div>
-          <div class="out" id="st-th" style="display:none"></div>
-          <div class="out" id="st-ans" style="display:none"></div>
-          <div class="out" id="st-coach" style="display:none"></div>
-        </div>
-      </section>
-
-      <!-- SESSION CBT -->
-      <section class="page" id="page-session">
-        <div class="card">
-          <h2>Active Session (CBT)</h2>
-          <div class="row">
-            <div><label>Mode</label>
-              <select id="cbt-mode">
-                <option value="exam">Exam (feedback at end)</option>
-                <option value="practice">Practice (feedback each question)</option>
-              </select>
-            </div>
-            <div><label>Minutes</label><input id="cbt-mins" type="number" value="25" /></div>
-            <div><span class="timer" id="cbt-timer">25:00</span></div>
-          </div>
-          <button class="btn" id="cbt-start">▶ Start CBT</button>
-          <button class="btn secondary" id="cbt-submit">Submit & mark</button>
-          <button class="btn secondary" id="cbt-stop">Stop timer</button>
-          <div class="status" id="cbt-status"></div>
-        </div>
-        <div class="card">
-          <div style="display:flex;justify-content:space-between;align-items:center">
-            <strong id="cbt-nav">Question 0 / 0</strong>
-            <div>
-              <button class="btn secondary" id="cbt-prev">◀ Prev</button>
-              <button class="btn secondary" id="cbt-next">Next ▶</button>
-            </div>
-          </div>
-          <div class="out" id="cbt-stem" style="max-height:160px">Generate a pack in Practice Studio, then Start CBT.</div>
-          <div id="cbt-options"></div>
-          <div class="status" id="cbt-feedback"></div>
-        </div>
-        <div class="card">
-          <h2>Results</h2>
-          <div id="cbt-score">Score: —</div>
-          <div class="out" id="cbt-review">(Submit to see review)</div>
-          <button class="btn" id="cbt-weak">Practice weak topics</button>
-          <button class="btn secondary" id="cbt-spaced">Spaced review due</button>
-        </div>
-      </section>
-
-      <!-- HELP -->
-      <section class="page" id="page-help">
-        <div class="card">
-          <h2>Help Guide (Web v3.23)</h2>
-          <div class="out" id="help-box" style="max-height:70vh"></div>
-        </div>
-      </section>
-
-      <!-- SETTINGS -->
-      <section class="page" id="page-settings">
-        <div class="card">
-          <h2>API Settings</h2>
-          <label>Provider</label>
-          <select id="set-provider"></select>
-          <label>Model</label>
-          <select id="set-model"></select>
-          <label>API Key</label>
-          <input id="set-key" type="password" placeholder="sk-… or provider key" />
-          <label>Base URL (optional override)</label>
-          <input id="set-base" placeholder="https://api.…" />
-          <label><input type="checkbox" id="set-remember" checked /> Remember in this browser</label>
-          <div>
-            <button class="btn" id="set-save">Save settings</button>
-            <button class="btn secondary" id="set-test">Test connection</button>
-            <button class="btn danger" id="set-clear">Clear saved key</button>
-          </div>
-          <div class="status" id="set-status"></div>
-        </div>
-      </section>
-
-      <!-- SUPPORT -->
-      <section class="page" id="page-support">
-        <div class="card">
-          <h2>Support / Contact</h2>
-          <p>Powered by <strong>Barkingwood Integrated Ltd (BIL)</strong></p>
-          <p>Email: <a href="mailto:barkingwoodintegratedltd@gmail.com" style="color:var(--gold)">barkingwoodintegratedltd@gmail.com</a></p>
-          <p>Phone: 07086394285 | 07080978517</p>
-          <p>WhatsApp: +234 708 639 4285</p>
-          <p>Contact for demos, institutional licences, and support.</p>
-        </div>
-      </section>
-    </main>
+<header>
+  <h1>Question Regenerator Pro</h1>
+  <span class="tag">Web v4.0 · Desktop-parity modules</span>
+  <span class="pill" id="ver-pill">…</span>
+</header>
+<div class="layout">
+<nav>
+  <div class="group">Home</div>
+  <button class="nav-btn active" data-page="home">🏠 Dashboard</button>
+  <div class="group">Exam generation</div>
+  <button class="nav-btn" data-page="university">🎓 University / Exams</button>
+  <button class="nav-btn" data-page="level">📊 Level Generator</button>
+  <button class="nav-btn" data-page="pastweb">🌐 Past Questions + Web</button>
+  <div class="group">Teaching</div>
+  <button class="nav-btn" data-page="lecture">📚 Lecture Notes</button>
+  <button class="nav-btn" data-page="ppt">📑 Lecture PPT Outline</button>
+  <button class="nav-btn" data-page="video">🎬 Lecture Video Brief</button>
+  <button class="nav-btn" data-page="assignment">📝 Assignments</button>
+  <div class="group">Student</div>
+  <button class="nav-btn" data-page="studio">🎯 Practice Studio</button>
+  <button class="nav-btn" data-page="session">⏱ Active Session (CBT)</button>
+  <div class="group">Assessment</div>
+  <button class="nav-btn" data-page="grading">✏️ Grading / Scripts</button>
+  <button class="nav-btn" data-page="batch">📋 Batch Scoresheet</button>
+  <button class="nav-btn" data-page="results">📈 Final Results</button>
+  <div class="group">System</div>
+  <button class="nav-btn" data-page="settings">⚙️ Settings / API</button>
+  <button class="nav-btn" data-page="help">❓ Help Guide</button>
+  <button class="nav-btn" data-page="support">📞 Support</button>
+</nav>
+<main>
+<!-- HOME -->
+<section class="page active" id="page-home">
+  <div class="card">
+    <h2>Dashboard — Cognitive Exam Suite</h2>
+    <p>Web edition mirroring the Windows desktop module map. Generate papers, lectures, assignments; run student CBT; grade scripts; compute finals.</p>
+    <div class="note">Desktop-only hardware features (local OCR engine, ffmpeg lecture video render, offline licence key manager) use closest web equivalents. API keys stay in your browser.</div>
+    <button class="btn" onclick="go('university')">University / Exams</button>
+    <button class="btn" onclick="go('level')">Level Generator</button>
+    <button class="btn gold" onclick="go('studio')">Student Practice</button>
+    <button class="btn secondary" onclick="go('settings')">API Settings</button>
   </div>
-  <footer>
-    Powered by Barkingwood Integrated Ltd (BIL) · © Question Regenerator Pro ·
-    <a href="mailto:barkingwoodintegratedltd@gmail.com">barkingwoodintegratedltd@gmail.com</a> ·
-    07086394285 | 07080978517
-  </footer>
-  <script src="app.js"></script>
+  <div class="card grid2">
+    <div><h3>Teachers</h3><span class="pill">Papers</span><span class="pill">Schemes</span><span class="pill">Lectures</span><span class="pill">Grade</span><span class="pill">Results</span></div>
+    <div><h3>Students</h3><span class="pill">CBT</span><span class="pill">Timer</span><span class="pill">Auto-mark</span><span class="pill">Weak rebuild</span><span class="pill">Spaced review</span></div>
+  </div>
+</section>
+
+<!-- UNIVERSITY -->
+<section class="page" id="page-university">
+  <div class="card">
+    <h2>University / Exams</h2>
+    <div class="row">
+      <div><label>Programme / Level</label><select id="uni-level"></select></div>
+      <div><label>Course / Subject</label><input id="uni-subject" value="Introductory Microeconomics"/></div>
+    </div>
+    <div class="row">
+      <div><label>Objectives</label><input id="uni-nobj" type="number" value="20" min="5" max="60"/></div>
+      <div><label>Theory / Essays</label><input id="uni-nth" type="number" value="4" min="0" max="15"/></div>
+      <div><label>Target length</label><select id="uni-len"><option>Standard (~8–12 pages)</option><option selected>Extended (~15–20 pages)</option><option>Maximum robust</option></select></div>
+    </div>
+    <label>Course notes / syllabus / past-style cues</label>
+    <textarea id="uni-notes" placeholder="Paste module outline, LO, past themes…"></textarea>
+    <button class="btn" id="uni-run">Generate exam + marking guide</button>
+    <button class="btn secondary" onclick="dl('university')">Download TXT</button>
+    <button class="btn secondary" onclick="dl('university','docx')">DOCX</button>
+    <div class="status" id="uni-status"></div>
+  </div>
+  <div class="card">
+    <div class="tabs">
+      <button class="active" data-tab="uni-q">Questions</button>
+      <button data-tab="uni-m">Marking guide</button>
+      <button data-tab="uni-a">Answers / model</button>
+    </div>
+    <div class="out" id="uni-q">(Generate)</div>
+    <div class="out" id="uni-m" style="display:none"></div>
+    <div class="out" id="uni-a" style="display:none"></div>
+  </div>
+</section>
+
+<!-- LEVEL -->
+<section class="page" id="page-level">
+  <div class="card">
+    <h2>Level Generator</h2>
+    <div class="row">
+      <div><label>Level / Exam</label><select id="lv-exam"></select></div>
+      <div><label>Subject</label><select id="lv-subject"></select></div>
+    </div>
+    <div class="row">
+      <div><label>Objectives</label><input id="lv-nobj" type="number" value="15"/></div>
+      <div><label>Theory</label><input id="lv-nth" type="number" value="3"/></div>
+    </div>
+    <label>Topics / notes</label>
+    <textarea id="lv-topics"></textarea>
+    <button class="btn" id="lv-run">Generate paper</button>
+    <button class="btn secondary" onclick="dl('level')">Download</button>
+    <div class="status" id="lv-status"></div>
+  </div>
+  <div class="card">
+    <div class="tabs">
+      <button class="active" data-tab="lv-obj">Objectives</button>
+      <button data-tab="lv-th">Theory</button>
+      <button data-tab="lv-ans">Answers</button>
+    </div>
+    <div class="out" id="lv-obj">(Generate)</div>
+    <div class="out" id="lv-th" style="display:none"></div>
+    <div class="out" id="lv-ans" style="display:none"></div>
+  </div>
+</section>
+
+<!-- PAST + WEB -->
+<section class="page" id="page-pastweb">
+  <div class="card">
+    <h2>Past Questions + Web-style Practice</h2>
+    <div class="note">Live scraping is limited on free hosts. The model synthesizes curriculum-faithful practice styled on public past-question patterns for the level you choose.</div>
+    <div class="row">
+      <div><label>Level / Board</label><select id="pw-level"></select></div>
+      <div><label>Subject</label><select id="pw-subject"></select></div>
+    </div>
+    <div class="row">
+      <div><label>Years focus</label><input id="pw-years" value="last 10–15 years style"/></div>
+      <div><label>Count</label><input id="pw-n" type="number" value="20"/></div>
+    </div>
+    <label>Extra cues (topics / past themes)</label>
+    <textarea id="pw-notes"></textarea>
+    <button class="btn" id="pw-run">Generate similar practice</button>
+    <button class="btn secondary" onclick="dl('pastweb')">Download</button>
+    <div class="status" id="pw-status"></div>
+  </div>
+  <div class="card">
+    <div class="tabs">
+      <button class="active" data-tab="pw-q">Practice questions</button>
+      <button data-tab="pw-a">Answers</button>
+    </div>
+    <div class="out" id="pw-q">(Generate)</div>
+    <div class="out" id="pw-a" style="display:none"></div>
+  </div>
+</section>
+
+<!-- LECTURE -->
+<section class="page" id="page-lecture">
+  <div class="card">
+    <h2>Lecture Notes / Study Materials</h2>
+    <div class="row">
+      <div><label>Level</label><select id="ln-level"></select></div>
+      <div><label>Subject / Course</label><input id="ln-subject" value="Mathematics"/></div>
+    </div>
+    <label>Topic</label><input id="ln-topic" placeholder="e.g. Quadratic equations"/>
+    <label>Prompt notes / materials</label><textarea id="ln-notes"></textarea>
+    <button class="btn" id="ln-run">Prepare lecture notes</button>
+    <button class="btn secondary" onclick="dl('lecture')">Download</button>
+    <div class="status" id="ln-status"></div>
+  </div>
+  <div class="card"><div class="out" id="ln-out">(Generate)</div></div>
+</section>
+
+<!-- PPT -->
+<section class="page" id="page-ppt">
+  <div class="card">
+    <h2>Lecture PowerPoint Outline</h2>
+    <div class="note">Web builds a slide-by-slide outline you can paste into PowerPoint/Google Slides. Desktop can export .pptx directly.</div>
+    <div class="row">
+      <div><label>Level</label><select id="ppt-level"></select></div>
+      <div><label>Topic</label><input id="ppt-topic"/></div>
+    </div>
+    <label>Notes</label><textarea id="ppt-notes"></textarea>
+    <button class="btn" id="ppt-run">Generate slide outline</button>
+    <button class="btn secondary" onclick="dl('ppt')">Download</button>
+    <div class="status" id="ppt-status"></div>
+  </div>
+  <div class="card"><div class="out" id="ppt-out">(Generate)</div></div>
+</section>
+
+<!-- VIDEO BRIEF -->
+<section class="page" id="page-video">
+  <div class="card">
+    <h2>Lecture Video Script / Brief</h2>
+    <div class="note">Desktop renders animated voiced video offline. Web produces a full teaching script + scene plan (Nigerian female voice style notes) for production tools.</div>
+    <div class="row">
+      <div><label>Level</label><select id="vid-level"></select></div>
+      <div><label>Topic</label><input id="vid-topic"/></div>
+    </div>
+    <label>Focus notes</label><textarea id="vid-notes"></textarea>
+    <button class="btn" id="vid-run">Generate video script</button>
+    <button class="btn secondary" onclick="dl('video')">Download</button>
+    <div class="status" id="vid-status"></div>
+  </div>
+  <div class="card"><div class="out" id="vid-out">(Generate)</div></div>
+</section>
+
+<!-- ASSIGNMENT -->
+<section class="page" id="page-assignment">
+  <div class="card">
+    <h2>Assignments / Classwork</h2>
+    <div class="row">
+      <div><label>Level</label><select id="asg-level"></select></div>
+      <div><label>Subject</label><input id="asg-subject" value="Mathematics"/></div>
+    </div>
+    <label>Assignment text</label><textarea id="asg-text"></textarea>
+    <button class="btn" id="asg-run">Model answers + marking guide</button>
+    <button class="btn secondary" onclick="dl('asg')">Download</button>
+    <div class="status" id="asg-status"></div>
+  </div>
+  <div class="card"><div class="out" id="asg-out">(Generate)</div></div>
+</section>
+
+<!-- STUDIO -->
+<section class="page" id="page-studio">
+  <div class="card">
+    <h2>Student Practice Studio</h2>
+    <div class="row">
+      <div><label>Level</label><select id="st-level"></select></div>
+      <div><label>Subject</label><select id="st-subject"></select></div>
+    </div>
+    <div class="row">
+      <div><label>Preset</label>
+        <select id="st-preset">
+          <option>Quick drill (10 Q · 15 min)</option>
+          <option selected>Standard pack (15 Q · 25 min)</option>
+          <option>WAEC-style objectives (50 Q · 60 min)</option>
+          <option>UTME mock block (40 Q · 60 min)</option>
+          <option>Theory depth (5 theory · 40 min)</option>
+          <option>Weak-topic rebuild (12 Q · 20 min)</option>
+        </select>
+      </div>
+      <div><label>Objectives</label><input id="st-nobj" type="number" value="15"/></div>
+      <div><label>Theory</label><input id="st-nth" type="number" value="3"/></div>
+      <div><label>Minutes</label><input id="st-mins" type="number" value="25"/></div>
+    </div>
+    <label>Notes / weak topics</label><textarea id="st-notes"></textarea>
+    <button class="btn" id="st-run">Generate practice pack</button>
+    <button class="btn gold" onclick="go('session')">Open Active Session →</button>
+    <div class="status" id="st-status"></div>
+  </div>
+  <div class="card">
+    <div class="tabs">
+      <button class="active" data-tab="st-obj">Objectives</button>
+      <button data-tab="st-th">Theory</button>
+      <button data-tab="st-ans">Answer key</button>
+      <button data-tab="st-coach">Study coach</button>
+    </div>
+    <div class="out" id="st-obj">(Generate pack)</div>
+    <div class="out" id="st-th" style="display:none"></div>
+    <div class="out" id="st-ans" style="display:none"></div>
+    <div class="out" id="st-coach" style="display:none"></div>
+  </div>
+</section>
+
+<!-- CBT -->
+<section class="page" id="page-session">
+  <div class="card">
+    <h2>Active Practice Session (CBT)</h2>
+    <div class="row">
+      <div><label>Mode</label><select id="cbt-mode"><option value="exam">Exam (feedback at end)</option><option value="practice">Practice (per question)</option></select></div>
+      <div><label>Minutes</label><input id="cbt-mins" type="number" value="25"/></div>
+      <div><span class="timer" id="cbt-timer">25:00</span></div>
+    </div>
+    <button class="btn" id="cbt-start">▶ Start CBT</button>
+    <button class="btn secondary" id="cbt-submit">Submit & mark</button>
+    <button class="btn secondary" id="cbt-stop">Stop timer</button>
+    <div class="status" id="cbt-status"></div>
+  </div>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+      <strong id="cbt-nav">Question 0 / 0</strong>
+      <div><button class="btn secondary" id="cbt-prev">◀ Prev</button><button class="btn secondary" id="cbt-next">Next ▶</button></div>
+    </div>
+    <div class="out" id="cbt-stem" style="max-height:150px">Generate a pack in Practice Studio, then Start CBT.</div>
+    <div id="cbt-options"></div>
+    <div class="status" id="cbt-feedback"></div>
+  </div>
+  <div class="card">
+    <h2>Results</h2>
+    <div id="cbt-score">Score: —</div>
+    <div class="out" id="cbt-review">(Submit to review)</div>
+    <button class="btn" id="cbt-weak">Practice weak topics</button>
+    <button class="btn secondary" id="cbt-spaced">Spaced review due</button>
+    <button class="btn secondary" id="cbt-export">Export session CSV text</button>
+  </div>
+</section>
+
+<!-- GRADING -->
+<section class="page" id="page-grading">
+  <div class="card">
+    <h2>Single Student Grading</h2>
+    <div class="note">Desktop uses OCR on scanned PDFs. Web: paste transcribed answers or upload a .txt export. Marking uses your scheme text.</div>
+    <div class="row">
+      <div><label>Student name / Matric</label><input id="gr-name"/></div>
+      <div><label>Total marks expected</label><input id="gr-total" type="number" value="100"/></div>
+    </div>
+    <label>Marking scheme (paste from generator)</label><textarea id="gr-scheme"></textarea>
+    <label>Student answers (text)</label><textarea id="gr-answers"></textarea>
+    <button class="btn" id="gr-run">Grade this student</button>
+    <button class="btn secondary" onclick="dl('grade')">Download report</button>
+    <div class="status" id="gr-status"></div>
+  </div>
+  <div class="card"><div class="out" id="gr-out">(Grade to populate — includes audit-style point trail)</div></div>
+</section>
+
+<!-- BATCH -->
+<section class="page" id="page-batch">
+  <div class="card">
+    <h2>Batch Scoresheet</h2>
+    <label>Paste multi-student rows (Name, Matric, Score) or generate template</label>
+    <textarea id="batch-in" placeholder="Ada Obi, MAT001, 72&#10;Chidi Bello, MAT002, 65"></textarea>
+    <button class="btn" id="batch-build">Build scoresheet table</button>
+    <button class="btn secondary" id="batch-csv">Download CSV</button>
+    <div class="status" id="batch-status"></div>
+  </div>
+  <div class="card"><div id="batch-table"></div></div>
+</section>
+
+<!-- FINAL RESULTS -->
+<section class="page" id="page-results">
+  <div class="card">
+    <h2>Final Results (CA + Exam → Grade)</h2>
+    <div class="row">
+      <div><label>CA weight %</label><input id="fr-ca-w" type="number" value="40"/></div>
+      <div><label>Exam weight %</label><input id="fr-ex-w" type="number" value="60"/></div>
+    </div>
+    <label>Rows: Matric, CA, Exam (one per line)</label>
+    <textarea id="fr-in" placeholder="MAT001, 28, 55&#10;MAT002, 35, 48"></textarea>
+    <button class="btn" id="fr-run">Compute Final Results</button>
+    <button class="btn secondary" id="fr-csv">Download CSV</button>
+    <div class="status" id="fr-status"></div>
+  </div>
+  <div class="card"><div id="fr-table"></div></div>
+</section>
+
+<!-- SETTINGS -->
+<section class="page" id="page-settings">
+  <div class="card">
+    <h2>Settings / API key</h2>
+    <label>Provider</label><select id="set-provider"></select>
+    <label>Model</label><select id="set-model"></select>
+    <label>API Key</label><input id="set-key" type="password"/>
+    <label>Base URL override</label><input id="set-base"/>
+    <label><input type="checkbox" id="set-remember" checked/> Remember in this browser</label>
+    <div>
+      <button class="btn" id="set-save">Save</button>
+      <button class="btn secondary" id="set-test">Test</button>
+      <button class="btn danger" id="set-clear">Clear key</button>
+    </div>
+    <div class="status" id="set-status"></div>
+    <div class="note">Licence key manager is desktop-seller only and is not included in the web client.</div>
+  </div>
+</section>
+
+<!-- HELP -->
+<section class="page" id="page-help">
+  <div class="card"><h2>Help Guide</h2><div class="out" id="help-box" style="max-height:75vh"></div></div>
+</section>
+
+<!-- SUPPORT -->
+<section class="page" id="page-support">
+  <div class="card">
+    <h2>Support & Contact</h2>
+    <p>Powered by <strong>Barkingwood Integrated Ltd (BIL)</strong></p>
+    <p>Email: <a href="mailto:barkingwoodintegratedltd@gmail.com" style="color:var(--gold)">barkingwoodintegratedltd@gmail.com</a></p>
+    <p>Phone: 07086394285 | 07080978517</p>
+    <p>WhatsApp: +234 708 639 4285</p>
+    <p>Demos, institutional licences, support.</p>
+  </div>
+</section>
+</main>
+</div>
+<footer>
+  Powered by Barkingwood Integrated Ltd (BIL) · © Question Regenerator Pro ·
+  <a href="mailto:barkingwoodintegratedltd@gmail.com">barkingwoodintegratedltd@gmail.com</a> ·
+  07086394285 | 07080978517
+</footer>
+<script src="app.js"></script>
 </body>
 </html>
