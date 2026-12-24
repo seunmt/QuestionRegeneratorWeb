@@ -52,3 +52,14 @@ Phone: 07086394285 | 07080978517
   `POST /api/admin/activate` JSON `{"admin_secret":"...","email":"user@email","plan":"teacher"}`
   Set env `QRPRO_ADMIN_SECRET`.
 - WhatsApp: 2347086394285
+
+
+## Desktop parity (v4.3)
+Web mirrors desktop navigation: Sources, Generate, Outputs, Level generator,
+Past Q+Web, Lectures, PPT outline, Video script, Assignments, Practice Studio,
+CBT session (timer/XP), Grading, Batch, Final results, Settings (account + paywall).
+
+### Honest limits vs Windows desktop
+- Scanned-PDF OCR grading is desktop-first (web uses pasted text).
+- Full PPTX/MP4 file export and drawn figure PNGs are desktop-first.
+- Web generates outlines/scripts and full text outputs via the same AI providers.
