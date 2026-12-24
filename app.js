@@ -227,7 +227,7 @@ function refreshCreditsUI(){
 }
 
 
-function apiCfg(){const provider=$("set-provider")?.value||settings.provider||"DeepSeek";const p=PROVIDERS[provider]||PROVIDERS.DeepSeek;return{api_key:$("set-key")?.value||settings.key||"",model:$("set-model")?.value||settings.model||p.default,base_url:($("set-base")?.value||settings.base||p.base||"").trim()||p.base};}
+function apiCfg(){const provider=$("set-provider")?.value||settings.provider||"DeepSeek";const p=PROVIDERS[provider]||PROVIDERS.DeepSeek;const manual=($("set-model-custom")?.value||settings.custom_model||"").trim();const listed=$("set-model")?.value||settings.model||p.default;return{api_key:$("set-key")?.value||settings.key||"",model:manual||listed,base_url:($("set-base")?.value||settings.base||p.base||"").trim()||p.base};}
 async function chat(system,user,max_tokens=10000){if(trialBlockedWeb())throw new Error(trialStatusText()+" Activate QRPRO key in Settings.");checkCreditOrThrow();const cfg=apiCfg();if(!cfg.api_key)throw new Error("Set API key in Settings first.");const _hdrs={"Content-Type":"application/json"};const _tok=getToken();if(_tok)_hdrs["Authorization"]="Bearer "+_tok;const res=await fetch("/api/chat",{method:"POST",headers:_hdrs,body:JSON.stringify({...cfg,system,user,max_tokens,temperature:0.35})});const data=await res.json();if(!res.ok)throw new Error(data.error||res.statusText);if(!data.content)throw new Error("Model returned blank content.");consumeCredit("chat");return data.content;}
 function setStatus(id,msg,ok){const el=$(id);if(!el)return;el.textContent=msg||"";el.className="status "+(ok===true?"ok":ok===false?"err":"");}
 function bindTabs(sel){document.querySelectorAll(sel+" .tabs button").forEach(btn=>{btn.onclick=()=>{const card=btn.closest(".card");card.querySelectorAll(".tabs button").forEach(b=>b.classList.remove("active"));btn.classList.add("active");card.querySelectorAll(".out").forEach(o=>o.style.display="none");const t=$(btn.dataset.tab);if(t)t.style.display="block";};});}
@@ -264,11 +264,15 @@ function init(){
   ["lv-subject","pw-subject","st-subject"].forEach(id=>fillSelect(id,SUBJECTS,"Mathematics"));
   const sp=$("set-provider");sp.innerHTML=Object.keys(PROVIDERS).map(k=>`<option>${k}</option>`).join("");sp.value=settings.provider||"DeepSeek";
   const updateModels=()=>{const p=PROVIDERS[sp.value]||PROVIDERS.DeepSeek;fillSelect("set-model",p.models,settings.model||p.default);};sp.onchange=updateModels;updateModels();
-  $("set-key").value=settings.key||"";$("set-base").value=settings.base||"";
+  const sm=$("set-model");
+  if(sm){sm.onchange=()=>{const c=$("set-model-custom"); if(c) c.value=sm.value||"";};}
+  if($("set-model-custom") && !$("set-model-custom").value) $("set-model-custom").value=settings.custom_model||settings.model||"";
+
+  $("set-key").value=settings.key||"";$("set-base").value=settings.base||"";if($("set-model-custom"))$("set-model-custom").value=settings.custom_model||settings.model||"";
   document.querySelectorAll(".nav-btn").forEach(b=>b.onclick=()=>go(b.dataset.page));
   ["#page-university","#page-level","#page-pastweb","#page-studio"].forEach(bindTabs);
 
-  $("set-save").onclick=()=>{settings={provider:$("set-provider").value,model:$("set-model").value,key:$("set-remember").checked?$("set-key").value:"",base:$("set-base").value};localStorage.setItem("qr_settings",JSON.stringify(settings));setStatus("set-status","Saved.",true);};
+  $("set-save").onclick=()=>{settings={provider:$("set-provider").value,model:$("set-model").value,custom_model:($("set-model-custom")?.value||"").trim(),key:$("set-remember").checked?$("set-key").value:"",base:$("set-base").value};localStorage.setItem("qr_settings",JSON.stringify(settings));setStatus("set-status","Saved.",true);};
   $("set-clear").onclick=()=>{settings.key="";$("set-key").value="";localStorage.setItem("qr_settings",JSON.stringify(settings));setStatus("set-status","Cleared.",true);};
   $("set-test").onclick=async()=>{setStatus("set-status","Testing…");try{const r=await chat("Reply with exactly: OK","Ping",40);setStatus("set-status","OK: "+r.slice(0,60),true);}catch(e){setStatus("set-status",String(e.message||e),false);}};
 
