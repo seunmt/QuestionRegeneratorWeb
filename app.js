@@ -28,8 +28,207 @@ let timer={remain:0,job:null,running:false};
 const $=id=>document.getElementById(id);
 function fillSelect(id,items,val){const el=$(id);if(!el)return;el.innerHTML=items.map(i=>`<option value="${i}">${i}</option>`).join("");if(val)el.value=val;}
 function go(page){document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.page===page));document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+page));}
+
+/* ---- Daily API credits (fixed): Trial=5, Licensed=10 ---- */
+
+/* ---- 5-day free trial (web) ---- */
+const WEB_TRIAL_DAYS = 5;
+function loadTrialWeb(){
+  try{ return JSON.parse(localStorage.getItem("qr_trial")||"{}")||{}; }catch(e){ return {}; }
+}
+function ensureTrialStarted(){
+  const t = loadTrialWeb();
+  if(!t.started){
+    t.started = Date.now();
+    localStorage.setItem("qr_trial", JSON.stringify(t));
+  }
+  return t;
+}
+function trialDaysLeftWeb(){
+  const t = ensureTrialStarted();
+  const elapsed = (Date.now() - Number(t.started||Date.now())) / 86400000;
+  return Math.max(0, Math.ceil(WEB_TRIAL_DAYS - elapsed));
+}
+function trialBlockedWeb(){
+  if(isLicensedWeb()) return false;
+  return trialDaysLeftWeb() <= 0;
+}
+function trialStatusText(){
+  if(isLicensedWeb()) return "Licensed — full access";
+  const d = trialDaysLeftWeb();
+  if(d <= 0) return "Trial ended (5 days). Activate a QRPRO key in Settings.";
+  return `Free trial: ${d} day(s) left of 5`;
+}
+
+
+/* ---- User account (server) ---- */
+function getToken(){ return localStorage.getItem("qr_token") || ""; }
+function setToken(t){ if(t) localStorage.setItem("qr_token", t); else localStorage.removeItem("qr_token"); }
+async function apiAuth(path, body){
+  const opts = { method: body ? "POST" : "GET", headers: { "Content-Type": "application/json" } };
+  if(body) opts.body = JSON.stringify(body);
+  const tok = getToken();
+  if(tok) opts.headers["Authorization"] = "Bearer " + tok;
+  const res = await fetch(path, opts);
+  const data = await res.json().catch(()=>({}));
+  if(!res.ok) throw new Error(data.error || res.statusText);
+  return data;
+}
+async function refreshAccountUI(){
+  const out = $("acct-logged-out"), inn = $("acct-logged-in");
+  if(!getToken()){
+    if(out) out.style.display = "";
+    if(inn) inn.style.display = "none";
+    return;
+  }
+  try{
+    const data = await apiAuth("/api/auth/me");
+    if(out) out.style.display = "none";
+    if(inn) inn.style.display = "";
+    if($("acct-who")) $("acct-who").textContent = (data.user.name ? data.user.name + " · " : "") + data.user.email;
+    if($("acct-plan")) $("acct-plan").textContent = "Plan: " + (data.user.plan || "trial") + (data.user.licensed ? " (licensed)" : "");
+    if(data.credits && $("set-credits")){
+      $("set-credits").textContent = `API credits today: ${data.credits.remaining} / ${data.credits.limit} remaining (server account)`;
+    }
+    if($("set-trial-status")){
+      if(data.user.licensed) $("set-trial-status").textContent = "Licensed — full access";
+      else if(data.trial_days_left != null) $("set-trial-status").textContent = `Free trial: ${data.trial_days_left} day(s) left of 5`;
+    }
+    if($("set-credit-tier")) $("set-credit-tier").textContent = data.user.licensed ? "Licensed · fixed 10 credits/day" : "Trial · fixed 5 credits/day";
+  }catch(e){
+    setToken("");
+    if(out) out.style.display = "";
+    if(inn) inn.style.display = "none";
+  }
+}
+async function loadPaywall(){
+  try{
+    const p = await fetch("/api/paywall").then(r=>r.json());
+    if($("paywall-headline") && p.copy) $("paywall-headline").textContent = p.copy.headline || "Upgrade";
+    if($("paywall-body") && p.copy) $("paywall-body").textContent = p.copy.body || "";
+    if($("paywall-steps") && p.copy && p.copy.steps){
+      $("paywall-steps").innerHTML = p.copy.steps.map(s=>"<li>"+s+"</li>").join("");
+    }
+    if($("paywall-email")) $("paywall-email").textContent = p.email || "";
+    if($("paywall-phones")) $("paywall-phones").textContent = p.phones || "";
+    const wa = p.whatsapp || "https://wa.me/2347086394285";
+    const msg = p.whatsapp_message || "";
+    if($("paywall-wa")) $("paywall-wa").href = wa + (msg ? ("?text=" + msg) : "");
+    const box = $("paywall-plans");
+    if(box && p.plans){
+      box.innerHTML = p.plans.map(pl => (
+        `<div style="border:1px solid #334155;border-radius:10px;padding:12px;background:#1e293b">
+          <div style="font-weight:700">${pl.name}</div>
+          <div style="color:#2dd4bf;margin:4px 0">${pl.price_label}</div>
+          <div class="muted" style="font-size:.9rem">${pl.includes}</div>
+          <a class="btn" style="display:inline-block;margin-top:8px" href="${pl.paystack_url}" target="_blank" rel="noopener">Pay with Paystack</a>
+        </div>`
+      )).join("");
+    }
+  }catch(e){
+    if($("paywall-body")) $("paywall-body").textContent = "Could not load plans. Use WhatsApp to subscribe.";
+  }
+}
+function wireAccountHandlers(){
+  if($("acct-register")) $("acct-register").onclick = async ()=>{
+    try{
+      setStatus("acct-status","Creating account…");
+      const data = await apiAuth("/api/auth/register", {
+        name: $("acct-name")?.value || "",
+        email: $("acct-email")?.value || "",
+        password: $("acct-pass")?.value || "",
+      });
+      setToken(data.token);
+      setStatus("acct-status","Account created. You are logged in.", true);
+      await refreshAccountUI();
+    }catch(e){ setStatus("acct-status", String(e.message||e), false); }
+  };
+  if($("acct-login")) $("acct-login").onclick = async ()=>{
+    try{
+      setStatus("acct-status","Logging in…");
+      const data = await apiAuth("/api/auth/login", {
+        email: $("acct-email")?.value || "",
+        password: $("acct-pass")?.value || "",
+      });
+      setToken(data.token);
+      setStatus("acct-status","Logged in.", true);
+      await refreshAccountUI();
+    }catch(e){ setStatus("acct-status", String(e.message||e), false); }
+  };
+  if($("acct-logout")) $("acct-logout").onclick = async ()=>{
+    try{ await apiAuth("/api/auth/logout", { token: getToken() }); }catch(e){}
+    setToken("");
+    setStatus("acct-status","Logged out.", true);
+    await refreshAccountUI();
+  };
+  if($("paywall-refresh")) $("paywall-refresh").onclick = async ()=>{
+    await refreshAccountUI();
+    setStatus("acct-status", "Status refreshed.", true);
+  };
+  loadPaywall();
+  refreshAccountUI();
+}
+
+
+const TRIAL_DAILY_CREDITS = 5;
+const LICENSED_DAILY_CREDITS = 10;
+
+function loadLicenseWeb(){
+  try{ return JSON.parse(localStorage.getItem("qr_license")||"{}")||{}; }catch(e){ return {}; }
+}
+function saveLicenseWeb(o){ localStorage.setItem("qr_license", JSON.stringify(o||{})); }
+function isLicensedWeb(){
+  const L = loadLicenseWeb();
+  return !!(L.activated && (L.key||"").toUpperCase().startsWith("QRPRO"));
+}
+function effectiveDailyLimit(){ return isLicensedWeb() ? LICENSED_DAILY_CREDITS : TRIAL_DAILY_CREDITS; }
+function todayStr(){ const d=new Date(); return d.toISOString().slice(0,10); }
+function loadCredits(){
+  let c={date:todayStr(), used:0};
+  try{ c = Object.assign(c, JSON.parse(localStorage.getItem("qr_credits")||"{}")); }catch(e){}
+  if(c.date !== todayStr()){ c={date:todayStr(), used:0}; }
+  c.limit = effectiveDailyLimit();
+  return c;
+}
+function saveCredits(c){ localStorage.setItem("qr_credits", JSON.stringify(c)); }
+function creditsStatusText(){
+  const c=loadCredits();
+  const left=Math.max(0,(c.limit||0)-(c.used||0));
+  const tier=isLicensedWeb()?"Licensed (10/day)":"Trial (5/day)";
+  return `API credits today: ${left} / ${c.limit} remaining · ${tier} · resets at midnight · limit fixed`;
+}
+function checkCreditOrThrow(){
+  const c=loadCredits();
+  if((c.used||0) >= (c.limit||0)){
+    const extra = isLicensedWeb()?"":" Activate a QRPRO licence key in Settings to unlock 10 credits/day.";
+    throw new Error(`Daily API limit reached (${c.used}/${c.limit}). Each generation uses 1 credit. Resets at midnight. Limits are fixed.${extra}`);
+  }
+}
+function consumeCredit(reason){
+  const c=loadCredits();
+  c.used = (c.used||0)+1;
+  c.limit = effectiveDailyLimit();
+  saveCredits(c);
+  try{ ensureTrialStarted(); refreshCreditsUI(); }catch(e){}
+  return c;
+}
+function refreshCreditsUI(){
+  try{
+    const ts=$("set-trial-status");
+    if(ts) ts.textContent = trialStatusText();
+  }catch(e){}
+
+  const el=$("set-credits");
+  if(el) el.textContent = creditsStatusText();
+  const tier=$("set-credit-tier");
+  if(tier) tier.textContent = isLicensedWeb()
+    ? "Licensed · fixed 10 credits/day"
+    : "Trial · fixed 5 credits/day (activate QRPRO key for 10)";
+}
+
+
 function apiCfg(){const provider=$("set-provider")?.value||settings.provider||"DeepSeek";const p=PROVIDERS[provider]||PROVIDERS.DeepSeek;return{api_key:$("set-key")?.value||settings.key||"",model:$("set-model")?.value||settings.model||p.default,base_url:($("set-base")?.value||settings.base||p.base||"").trim()||p.base};}
-async function chat(system,user,max_tokens=10000){const cfg=apiCfg();if(!cfg.api_key)throw new Error("Set API key in Settings first.");const res=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...cfg,system,user,max_tokens,temperature:0.35})});const data=await res.json();if(!res.ok)throw new Error(data.error||res.statusText);if(!data.content)throw new Error("Model returned blank content.");return data.content;}
+async function chat(system,user,max_tokens=10000){if(trialBlockedWeb())throw new Error(trialStatusText()+" Activate QRPRO key in Settings.");checkCreditOrThrow();const cfg=apiCfg();if(!cfg.api_key)throw new Error("Set API key in Settings first.");const _hdrs={"Content-Type":"application/json"};const _tok=getToken();if(_tok)_hdrs["Authorization"]="Bearer "+_tok;const res=await fetch("/api/chat",{method:"POST",headers:_hdrs,body:JSON.stringify({...cfg,system,user,max_tokens,temperature:0.35})});const data=await res.json();if(!res.ok)throw new Error(data.error||res.statusText);if(!data.content)throw new Error("Model returned blank content.");consumeCredit("chat");return data.content;}
 function setStatus(id,msg,ok){const el=$(id);if(!el)return;el.textContent=msg||"";el.className="status "+(ok===true?"ok":ok===false?"err":"");}
 function bindTabs(sel){document.querySelectorAll(sel+" .tabs button").forEach(btn=>{btn.onclick=()=>{const card=btn.closest(".card");card.querySelectorAll(".tabs button").forEach(b=>b.classList.remove("active"));btn.classList.add("active");card.querySelectorAll(".out").forEach(o=>o.style.display="none");const t=$(btn.dataset.tab);if(t)t.style.display="block";};});}
 function splitSections(text){const get=names=>{for(const n of names){const re=new RegExp(`===\\s*${n}\\s*===([\\s\\S]*?)(?====|$)`,"i");const m=text.match(re);if(m)return m[1].trim();}return"";};return{obj:get(["OBJECTIVE QUESTIONS","OBJECTIVES","PRACTICE OBJECTIVES","QUESTIONS","EXAM QUESTIONS"])||text,th:get(["THEORY QUESTIONS","THEORY","PRACTICE THEORY"]),ans:get(["ANSWERS TO OBJECTIVES","ANSWER KEY","ANSWERS","OBJECTIVE ANSWERS"]),coach:get(["STUDY COACH","COACH"]),theoryAns:get(["DETAILED ANSWERS","THEORY ANSWERS","DETAILED THEORY ANSWERS","MODEL ANSWERS"]),scheme:get(["MARKING GUIDE","MARKING SCHEME","SCHEME"]),q:get(["QUESTIONS","EXAM QUESTIONS","PRACTICE QUESTIONS"])};}
@@ -72,6 +271,29 @@ function init(){
   $("set-save").onclick=()=>{settings={provider:$("set-provider").value,model:$("set-model").value,key:$("set-remember").checked?$("set-key").value:"",base:$("set-base").value};localStorage.setItem("qr_settings",JSON.stringify(settings));setStatus("set-status","Saved.",true);};
   $("set-clear").onclick=()=>{settings.key="";$("set-key").value="";localStorage.setItem("qr_settings",JSON.stringify(settings));setStatus("set-status","Cleared.",true);};
   $("set-test").onclick=async()=>{setStatus("set-status","Testing…");try{const r=await chat("Reply with exactly: OK","Ping",40);setStatus("set-status","OK: "+r.slice(0,60),true);}catch(e){setStatus("set-status",String(e.message||e),false);}};
+
+  // Credits + licence tier
+  try{ refreshCreditsUI(); }catch(e){}
+  const lic = loadLicenseWeb();
+  if($("set-lic-key") && lic.key) $("set-lic-key").value = lic.key||"";
+  if($("set-lic-activate")) $("set-lic-activate").onclick=()=>{
+    const key=($("set-lic-key")?.value||"").trim();
+    if(!key){ setStatus("set-status","Paste a QRPRO- licence key first.",false); return; }
+    if(!key.toUpperCase().startsWith("QRPRO")){
+      setStatus("set-status","Key must start with QRPRO",false); return;
+    }
+    saveLicenseWeb({activated:true, key:key, when:new Date().toISOString()});
+    refreshCreditsUI();
+    setStatus("set-status","Licence activated — daily limit is now fixed at 10 credits.",true);
+  };
+  if($("set-lic-deactivate")) $("set-lic-deactivate").onclick=()=>{
+    saveLicenseWeb({activated:false, key:""});
+    if($("set-lic-key")) $("set-lic-key").value="";
+    refreshCreditsUI();
+    setStatus("set-status","Licence cleared — trial limit is fixed at 5 credits/day.",true);
+  };
+  if($("set-credits-refresh")) $("set-credits-refresh").onclick=()=>{ refreshCreditsUI(); setStatus("set-status", creditsStatusText(), true); };
+
 
   // University
   $("uni-run").onclick=async()=>{setStatus("uni-status","Generating extended paper…");$("uni-run").disabled=true;try{const system=`${PERSONA}\nProduce robust university/college exam. Exact headers:\n=== QUESTIONS ===\n=== MARKING GUIDE ===\n=== MODEL ANSWERS ===\nInclude objectives and theory with marks. Marking guide as structured points with mark totals. Length: ${$("uni-len").value}.`;const user=`Level: ${$("uni-level").value}\nCourse: ${$("uni-subject").value}\nObjectives: ${$("uni-nobj").value}\nTheory: ${$("uni-nth").value}\nNotes:\n${$("uni-notes").value||"(core module)"}`;const raw=await chat(system,user,14000);const sec=splitSections(raw);store.university={q:sec.q||sec.obj||raw,m:sec.scheme||"(see questions for embedded marks)",a:(sec.ans+"\n\n"+(sec.theoryAns||"")).trim()||"(see model in questions)"};$("uni-q").textContent=store.university.q;$("uni-m").textContent=store.university.m;$("uni-a").textContent=store.university.a;setStatus("uni-status","Done.",true);}catch(e){setStatus("uni-status",String(e.message||e),false);}$("uni-run").disabled=false;};
@@ -152,3 +374,5 @@ barkingwoodintegratedltd@gmail.com
   fetch("/api/version").then(r=>r.json()).then(d=>{$("ver-pill").textContent="v"+(d.version||"4.0");}).catch(()=>{$("ver-pill").textContent="v4.0-web";});
 }
 document.addEventListener("DOMContentLoaded",init);
+
+document.addEventListener('DOMContentLoaded', function(){ try{ wireAccountHandlers(); }catch(e){ console.warn(e); } });
