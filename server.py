@@ -20,7 +20,7 @@ except ImportError:
     OpenAI = None  # type: ignore
 
 app = Flask(__name__, static_folder=".")
-APP_VERSION = "4.2.0-web"
+APP_VERSION = "4.2.1-web"
 
 # ---- Config (override with env on Render) ----
 TRIAL_DAYS = 5
@@ -196,28 +196,28 @@ def paywall_info():
             {
                 "id": "student_monthly",
                 "name": "Student Monthly",
-                "price_label": "From ₦2,500 / month",
+                "price_label": "From ₦6,000 / month",
                 "includes": "Licensed access · 10 credits/day · web practice",
                 "paystack_url": PAYSTACK_LINKS["student_monthly"],
             },
             {
                 "id": "teacher_monthly",
                 "name": "Teacher Monthly",
-                "price_label": "From ₦7,500 / month",
+                "price_label": "From ₦9,500 / month",
                 "includes": "Full modules · 10 credits/day · exam + lecture tools",
                 "paystack_url": PAYSTACK_LINKS["teacher_monthly"],
             },
             {
                 "id": "credits_50",
                 "name": "Credit Pack (50)",
-                "price_label": "From ₦3,000 one-time",
+                "price_label": "From ₦5,000 one-time",
                 "includes": "50 extra generations (manual top-up after payment)",
                 "paystack_url": PAYSTACK_LINKS["credits_50"],
             },
             {
                 "id": "school_term",
                 "name": "School Term Licence",
-                "price_label": "From ₦75,000 / term",
+                "price_label": "From ₦150,000 / term",
                 "includes": "Institutional access · teachers + student practice",
                 "paystack_url": PAYSTACK_LINKS["school_term"],
             },
