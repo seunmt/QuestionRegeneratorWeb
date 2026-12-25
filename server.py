@@ -20,16 +20,23 @@ except ImportError:
     OpenAI = None  # type: ignore
 
 app = Flask(__name__, static_folder=".")
-APP_VERSION = "4.3.0-web"
+APP_VERSION = "4.3.1-web"
 
 # ---- Config (override with env on Render) ----
 TRIAL_DAYS = 5
 TRIAL_DAILY_CREDITS = 5
-LICENSED_DAILY_CREDITS = 10
+LICENSED_DAILY_CREDITS = 5
 DATA_DIR = Path(os.environ.get("QRPRO_DATA_DIR") or Path(__file__).resolve().parent / "data")
 USERS_FILE = DATA_DIR / "users.json"
 SESSIONS_FILE = DATA_DIR / "sessions.json"
 # Paystack Payment Page / store URLs — replace with your real links from Paystack dashboard
+
+BANK_TRANSFER = {
+    "bank": "Lotus Bank",
+    "account_name": "Barkingwood Integrated Ltd",
+    "account_number": "1011066887",
+}
+
 PAYSTACK_LINKS = {
     "student_monthly": os.environ.get(
         "QRPRO_PAY_STUDENT",
@@ -187,6 +194,7 @@ def paywall_info():
         "trial_days": TRIAL_DAYS,
         "trial_credits_per_day": TRIAL_DAILY_CREDITS,
         "licensed_credits_per_day": LICENSED_DAILY_CREDITS,
+        "bank_transfer": BANK_TRANSFER,
         "whatsapp": wa,
         "whatsapp_number": WHATSAPP_NUMBER,
         "email": SUPPORT_EMAIL,
@@ -197,14 +205,14 @@ def paywall_info():
                 "id": "student_monthly",
                 "name": "Student Monthly",
                 "price_label": "From ₦6,000 / month",
-                "includes": "Licensed access · 10 credits/day · web practice",
+                "includes": "Licensed access · 5 credits/day · web practice",
                 "paystack_url": PAYSTACK_LINKS["student_monthly"],
             },
             {
                 "id": "teacher_monthly",
                 "name": "Teacher Monthly",
                 "price_label": "From ₦9,500 / month",
-                "includes": "Full modules · 10 credits/day · exam + lecture tools",
+                "includes": "Full modules · 5 credits/day · exam + lecture tools",
                 "paystack_url": PAYSTACK_LINKS["teacher_monthly"],
             },
             {
@@ -232,12 +240,12 @@ def paywall_info():
             "body": (
                 f"Free trial is {TRIAL_DAYS} days with {TRIAL_DAILY_CREDITS} credits per day. "
                 f"Licensed accounts get {LICENSED_DAILY_CREDITS} credits per day. "
-                "Pay securely with Paystack, then message us on WhatsApp with your email "
+                "Pay via Paystack or bank transfer (Lotus Bank · 1011066887 · Barkingwood Integrated Ltd), then message us on WhatsApp with your email "
                 "so we can activate your account within minutes."
             ),
             "steps": [
                 "1. Create a free account (Register) if you have not already.",
-                "2. Choose a plan and pay with Paystack (card, transfer, USSD).",
+                "2. Choose a plan and pay with Paystack (card/USSD) OR transfer to Lotus Bank 1011066887 (Barkingwood Integrated Ltd).",
                 "3. WhatsApp us your registered email + payment reference.",
                 "4. We activate your licence — refresh Settings to see Licensed status.",
             ],

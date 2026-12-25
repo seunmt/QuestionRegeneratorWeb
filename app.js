@@ -20,7 +20,7 @@ try { progress = JSON.parse(localStorage.getItem("qr_progress")||"{}"); } catch(
 if (!progress.xp) progress = { xp:0, level:1, streak:0, history:[], attempts:0, correct:0 };
 
 /* ---- Trial / credits (browser fallback) ---- */
-const WEB_TRIAL_DAYS = 5, TRIAL_DAILY_CREDITS = 5, LICENSED_DAILY_CREDITS = 10;
+const WEB_TRIAL_DAYS = 5, TRIAL_DAILY_CREDITS = 5, LICENSED_DAILY_CREDITS = 5;
 function loadLicenseWeb(){ try{return JSON.parse(localStorage.getItem("qr_license")||"{}");}catch(e){return{};} }
 function saveLicenseWeb(o){ localStorage.setItem("qr_license", JSON.stringify(o||{})); }
 function isLicensedWeb(){ const L=loadLicenseWeb(); return !!(L.activated && (L.key||"").toUpperCase().startsWith("QRPRO")); }
@@ -32,7 +32,7 @@ function trialBlockedWeb(){ return !isLicensedWeb() && trialDaysLeftWeb()<=0; }
 function trialStatusText(){ if(isLicensedWeb()) return "Licensed — full access"; const d=trialDaysLeftWeb(); return d<=0?"Trial ended (5 days). Upgrade in Settings.":`Free trial: ${d} day(s) left of 5`; }
 function loadCredits(){ let c={date:todayStr(),used:0}; try{c=Object.assign(c,JSON.parse(localStorage.getItem("qr_credits")||"{}"));}catch(e){} if(c.date!==todayStr()) c={date:todayStr(),used:0}; c.limit=effectiveDailyLimit(); return c; }
 function saveCredits(c){ localStorage.setItem("qr_credits", JSON.stringify(c)); }
-function creditsStatusText(){ const c=loadCredits(); const left=Math.max(0,(c.limit||0)-(c.used||0)); return `API credits today: ${left} / ${c.limit} remaining · ${isLicensedWeb()?"Licensed (10/day)":"Trial (5/day)"}`; }
+function creditsStatusText(){ const c=loadCredits(); const left=Math.max(0,(c.limit||0)-(c.used||0)); return `API credits today: ${left} / ${c.limit} remaining · ${isLicensedWeb()?"Licensed (5/day)":"Trial (5/day)"}`; }
 function checkCreditOrThrow(){ const c=loadCredits(); if((c.used||0)>=(c.limit||0)) throw new Error("Daily API limit reached. Upgrade or wait until midnight."); }
 function consumeCredit(){ const c=loadCredits(); c.used=(c.used||0)+1; c.limit=effectiveDailyLimit(); saveCredits(c); refreshCreditsUI(); }
 
@@ -64,7 +64,7 @@ async function refreshAccountUI(){
 function refreshCreditsUI(){
   if($("set-credits") && !getToken()) $("set-credits").textContent=creditsStatusText();
   if($("set-trial-status") && !getToken()) $("set-trial-status").textContent=trialStatusText();
-  if($("set-credit-tier")) $("set-credit-tier").textContent=isLicensedWeb()?"Licensed · fixed 10 credits/day":"Trial · fixed 5 credits/day";
+  if($("set-credit-tier")) $("set-credit-tier").textContent=isLicensedWeb()?"Licensed · fixed 5 credits/day":"Trial · fixed 5 credits/day";
   if($("hdr-acct") && !getToken()) $("hdr-acct").textContent=trialStatusText();
 }
 async function loadPaywall(){
@@ -74,6 +74,19 @@ async function loadPaywall(){
     if($("paywall-body")&&p.copy) $("paywall-body").textContent=p.copy.body;
     if($("paywall-steps")&&p.copy?.steps) $("paywall-steps").innerHTML=p.copy.steps.map(s=>"<li>"+s+"</li>").join("");
     if($("paywall-email")) $("paywall-email").textContent=p.email||"";
+    if(p.bank_transfer){
+      const b=p.bank_transfer;
+      let el=$("paywall-bank");
+      if(!el){ el=document.createElement("div"); el.id="paywall-bank"; el.className="card"; el.style.marginTop="8px";
+        const plans=$("paywall-plans"); if(plans&&plans.parentNode) plans.parentNode.insertBefore(el, plans);
+        else if($("paywall-body")) $("paywall-body").parentNode.appendChild(el);
+      }
+      el.innerHTML="<b>Bank transfer</b><br/>Bank: "+(b.bank||"Lotus Bank")+
+        "<br/>Account name: "+(b.account_name||"Barkingwood Integrated Ltd")+
+        "<br/>Account number: <b>"+(b.account_number||"1011066887")+"</b>"+
+        "<br/><span class=\"muted\">After payment, WhatsApp us your name, school and evidence.</span>";
+    }
+
     if($("paywall-phones")) $("paywall-phones").textContent=p.phones||"";
     const wa=p.whatsapp||"https://wa.me/2347086394285";
     if($("paywall-wa")) $("paywall-wa").href=wa+(p.whatsapp_message?("?text="+p.whatsapp_message):"");
@@ -232,7 +245,7 @@ function wire(){
   if($("set-lic-activate")) $("set-lic-activate").onclick=()=>{
     const key=($("set-lic-key")?.value||"").trim();
     if(!key.toUpperCase().startsWith("QRPRO")){ setStatus("set-status","Key must start with QRPRO",false); return; }
-    saveLicenseWeb({activated:true,key,when:new Date().toISOString()}); refreshCreditsUI(); setStatus("set-status","Licence activated (10 credits/day).",true);
+    saveLicenseWeb({activated:true,key,when:new Date().toISOString()}); refreshCreditsUI(); setStatus("set-status","Licence activated (5 credits/day).",true);
   };
   if($("set-lic-deactivate")) $("set-lic-deactivate").onclick=()=>{ saveLicenseWeb({}); if($("set-lic-key")) $("set-lic-key").value=""; refreshCreditsUI(); setStatus("set-status","Licence cleared.",true); };
 
@@ -475,7 +488,7 @@ This web app mirrors the desktop module map:
 • Batch scoresheet & Final results
 • Settings: Account, Paystack/WhatsApp upgrade, API (manual model name), trial & credits
 
-Trial: 5 days · 5 credits/day. Licensed: 10 credits/day (fixed).
+Trial: 5 days · 5 credits/day. Licensed: 5 credits/day (fixed).
 1 credit = 1 generation.
 
 Desktop-only differences:
