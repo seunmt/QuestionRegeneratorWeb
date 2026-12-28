@@ -168,7 +168,7 @@ footer{background:var(--navy);color:var(--muted);font-size:.72rem;padding:9px 14
     <p class="muted">Pre-Nursery → University + WAEC, NECO, UTME, JUPEB, SAT, TOEFL, GRE, GMAT…</p>
     <div class="row">
       <div><label>Exam / level</label>
-        <select id="lv-exam">
+                <select id="lv-exam">
           <option>Pre-Nursery</option><option>Nursery</option>
           <option>Basic 1</option><option>Basic 6</option>
           <option>JSS1</option><option>JSS2</option><option>JSS3</option>
@@ -176,9 +176,32 @@ footer{background:var(--navy);color:var(--muted);font-size:.72rem;padding:9px 14
           <option>WAEC</option><option>NECO</option><option>UTME</option>
           <option>JUPEB</option><option>SAT I</option><option>SAT II</option>
           <option>TOEFL</option><option>IELTS</option><option>GRE</option><option>GMAT</option>
-          <option>Undergraduate</option>
+          <option>University UG (Year 1)</option>
+          <option>University UG (Year 2)</option>
+          
+          
+          <option>University UG (General)</option>
+          <option>PG (PGD)</option>
+          <option>PG (MSc / MA)</option>
+          <option>PG (MPhil)</option>
+          
         </select></div>
-      <div><label>Subject</label><input id="lv-subject" value="Mathematics"/></div>
+      <div><label>Subject</label>
+        <input id="lv-subject" list="lv-subject-list" value="Mathematics" placeholder="Type any subject or Custom/Other…"/>
+        <datalist id="lv-subject-list">
+          <option value="Mathematics"></option>
+          <option value="English Language"></option>
+          <option value="Physics"></option>
+          <option value="Chemistry"></option>
+          <option value="Biology"></option>
+          <option value="Economics"></option>
+          <option value="Advanced Research Methods"></option>
+          <option value="Corporate Finance"></option>
+          <option value="Public Health"></option>
+          <option value="Curriculum Studies"></option>
+          <option value="Custom / Other…"></option>
+        </datalist>
+      </div>
     </div>
     <div class="row">
       <div><label>Objectives</label><input id="lv-nobj" type="number" value="15" min="1"/></div>
@@ -317,15 +340,42 @@ footer{background:var(--navy);color:var(--muted);font-size:.72rem;padding:9px 14
     <h2>Student Practice Studio</h2>
     <div class="row">
       <div><label>Level</label>
-        <select id="st-level">
+                        <select id="st-level">
           <option>Basic 6</option><option>JSS3</option><option selected>SS2</option><option>SS3</option>
-          <option>WAEC</option><option>UTME</option><option>University</option>
+          <option>WAEC</option><option>NECO</option><option>UTME</option>
+          <option>JUPEB</option>
+          <option>University UG (Year 1)</option>
+          <option>University UG (Year 2)</option>
+          <option>University UG (General)</option>
+          <option>PG (PGD)</option>
+          <option>PG (MSc / MA)</option>
+          <option>PG (MPhil)</option>
         </select></div>
-      <div><label>Subject</label><input id="st-subject" value="Mathematics"/></div>
+      <div><label>Subject</label>
+        <input id="st-subject" list="st-subject-list" value="Mathematics" placeholder="Type any subject or Custom/Other…"/>
+        <datalist id="st-subject-list">
+          <option value="Mathematics"></option>
+          <option value="English Language"></option>
+          <option value="Physics"></option>
+          <option value="Economics"></option>
+          <option value="Advanced Research Methods"></option>
+          <option value="Corporate Finance"></option>
+          <option value="Custom / Other…"></option>
+        </datalist>
+      </div>
     </div>
     <div class="row">
       <div><label>MCQs</label><input id="st-nobj" type="number" value="10"/></div>
       <div><label>Theory</label><input id="st-nth" type="number" value="2"/></div>
+      <div><label>Difficulty (progressive)</label>
+        <select id="st-diff">
+          <option>Foundation</option>
+          <option>Intermediate</option>
+          <option>Advanced</option>
+          <option>Exam-stretch</option>
+          <option selected>Adaptive (progressive)</option>
+        </select>
+      </div>
     </div>
     <label>Optional notes</label>
     <textarea id="st-notes" placeholder="Upload topics as text…"></textarea>
@@ -367,6 +417,13 @@ footer{background:var(--navy);color:var(--muted);font-size:.72rem;padding:9px 14
     <div class="out" id="cbt-result" style="display:none"></div>
     <h3 style="margin-top:16px">Progress / XP</h3>
     <div class="out" id="cbt-progress" style="max-height:160px"></div>
+    <h3 style="margin-top:16px">Performance metrics</h3>
+    <div class="out" id="cbt-metrics" style="max-height:120px"></div>
+    <h3 style="margin-top:12px">Visual summary</h3>
+    <canvas id="cbt-chart" width="640" height="220" style="max-width:100%;background:#0f172a;border-radius:8px;border:1px solid #334155"></canvas>
+    <h3 style="margin-top:12px">Advisory report</h3>
+    <div class="out" id="cbt-advisory" style="max-height:220px"></div>
+    <button class="btn secondary" id="cbt-refresh-perf">Refresh metrics &amp; charts</button>
   </div>
 </section>
 

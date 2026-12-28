@@ -20,7 +20,7 @@ except ImportError:
     OpenAI = None  # type: ignore
 
 app = Flask(__name__, static_folder=".")
-APP_VERSION = "4.3.1-web"
+APP_VERSION = "4.4.2-web"
 
 # ---- Config (override with env on Render) ----
 TRIAL_DAYS = 5

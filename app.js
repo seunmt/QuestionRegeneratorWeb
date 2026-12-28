@@ -1,4 +1,13 @@
 /* Question Regenerator Pro Web — desktop-parity client */
+
+function tertiaryPersonaBoost(level){
+  const s=(level||"").toLowerCase();
+  if(/pg \(mphil|mphil/.test(s)) return " PERSONA BOOST (MPhil): senior research examiner; methodological justification; critical synthesis; defence-ready depth.";
+  if(/pg \(msc|pg \(ma|pg \(pgd|pgd/.test(s)) return " PERSONA BOOST (PGD/Master's): advanced concepts, research-methods literacy, critical literature use; no secondary-school tone.";
+  if(/university ug|undergraduate/.test(s)) return " PERSONA BOOST (University UG): university module examiner; application and structured argument above SS/WAEC style.";
+  return "";
+}
+
 const PERSONA = "You are an erudite professor with decades of teaching experience. Highest academic quality. Do not use markdown # * **. Use === SECTION === headers.";
 const PROVIDERS = {
   "DeepSeek":{models:["deepseek-chat","deepseek-flash","deepseek-reasoner"],default:"deepseek-chat",base:"https://api.deepseek.com/v1"},
@@ -200,6 +209,65 @@ function parseAnswerKey(text){
   return key;
 }
 
+
+function buildAdvisory(){
+  const hist=progress.history||[];
+  const att=progress.attempts||0, cor=progress.correct||0;
+  const pct=att?Math.round(100*cor/att):0;
+  const recent=hist.slice(-8).map(h=>h.percent).filter(x=>x!=null);
+  const avg=recent.length?Math.round(recent.reduce((a,b)=>a+b,0)/recent.length):0;
+  let trend="stable";
+  if(recent.length>=3){ if(recent[recent.length-1]>recent[0]+5) trend="improving"; else if(recent[recent.length-1]<recent[0]-5) trend="declining"; }
+  let nxt="Foundation";
+  if(avg>=85) nxt="Exam-stretch"; else if(avg>=70) nxt="Advanced"; else if(avg>=50) nxt="Intermediate";
+  let advice=[];
+  if(!att) advice.push("Complete a CBT session first.");
+  else if(avg<50) advice.push("Use Foundation packs daily 15–20 min.","Log 3 errors after each session.");
+  else if(avg<70) advice.push("Stay Intermediate; mix Foundation on weak items.","Use Practice mode before Exam mode.");
+  else if(avg<85) advice.push("Move to Advanced progressive packs.","Teach one weak topic to a peer.");
+  else advice.push("Exam-stretch packs + speed drills.","Keep spaced review before the real exam.");
+  advice.push("Suggested next difficulty: "+nxt);
+  const histLines=hist.slice(-8).map(h=>`- ${h.when}: ${h.percent}%`).join("\n")||"(none)";
+  return `=== STUDENT PERFORMANCE ADVISORY REPORT ===\nOverall: ${cor}/${att} (${pct}%)\nRecent avg: ${avg}% · Trend: ${trend}\nXP: ${progress.xp||0} · Level: ${progress.level||1} · Streak: ${progress.streak||0}\n\n=== ADVICE ===\n• ${advice.join("\n• ")}\n\n=== RECENT HISTORY ===\n${histLines}\n\nPractice coach summary — official marks still come from teachers.`;
+}
+function drawPerfChart(){
+  const c=$("cbt-chart"); if(!c||!c.getContext) return;
+  const ctx=c.getContext("2d");
+  const W=c.width, H=c.height;
+  ctx.fillStyle="#0f172a"; ctx.fillRect(0,0,W,H);
+  const hist=(progress.history||[]).slice(-10);
+  if(!hist.length){ ctx.fillStyle="#94a3b8"; ctx.fillText("No sessions yet", 20, 30); return; }
+  const vals=hist.map(h=>Number(h.percent)||0);
+  const maxV=100;
+  const pad=30, gw=W-pad*2, gh=H-pad*2;
+  ctx.strokeStyle="#334155"; ctx.beginPath(); ctx.moveTo(pad,pad); ctx.lineTo(pad,H-pad); ctx.lineTo(W-pad,H-pad); ctx.stroke();
+  ctx.strokeStyle="#2dd4bf"; ctx.beginPath();
+  vals.forEach((v,i)=>{
+    const x=pad+(i/(Math.max(1,vals.length-1)))*gw;
+    const y=H-pad-(v/maxV)*gh;
+    if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+  });
+  ctx.stroke();
+  vals.forEach((v,i)=>{
+    const x=pad+(i/(Math.max(1,vals.length-1)))*gw;
+    const y=H-pad-(v/maxV)*gh;
+    ctx.fillStyle="#6366f1"; ctx.beginPath(); ctx.arc(x,y,4,0,Math.PI*2); ctx.fill();
+  });
+  ctx.fillStyle="#94a3b8"; ctx.fillText("Score % over recent CBT sessions", pad, 16);
+}
+function renderPerformance(){
+  progress.level=levelFromXp(progress.xp||0);
+  const att=progress.attempts||0, cor=progress.correct||0;
+  const pct=att?Math.round(100*cor/att):0;
+  const recent=(progress.history||[]).slice(-5).map(h=>h.percent).filter(x=>x!=null);
+  const avg=recent.length?Math.round(recent.reduce((a,b)=>a+b,0)/recent.length):0;
+  if($("cbt-metrics")) $("cbt-metrics").textContent=
+    `Attempts: ${att} · Correct: ${cor} · Overall: ${pct}% · Recent avg: ${avg}% · Streak: ${progress.streak||0} · XP: ${progress.xp||0} · Level: ${progress.level}`;
+  if($("cbt-advisory")) $("cbt-advisory").textContent=buildAdvisory();
+  drawPerfChart();
+  renderProgress();
+}
+
 function wire(){
   document.querySelectorAll(".nav-btn").forEach(b=>b.onclick=()=>go(b.dataset.page));
   bindTabs("main");
@@ -293,7 +361,7 @@ function wire(){
   if($("lv-run")) $("lv-run").onclick=async()=>{
     setStatus("lv-status","Generating…"); $("lv-run").disabled=true;
     try{
-      const system=`${PERSONA}\nExact headers:\n=== OBJECTIVE QUESTIONS ===\n=== THEORY QUESTIONS ===\n=== ANSWERS TO OBJECTIVES ===\n=== DETAILED THEORY ANSWERS ===\nMCQs with A-D only under objectives.`;
+      const system=`${PERSONA}${tertiaryPersonaBoost($("lv-exam")?.value)}\nExact headers:\n=== OBJECTIVE QUESTIONS ===\n=== THEORY QUESTIONS ===\n=== ANSWERS TO OBJECTIVES ===\n=== DETAILED THEORY ANSWERS ===\nMCQs with A-D only under objectives.`;
       const user=`Exam: ${$("lv-exam").value}\nSubject: ${$("lv-subject").value}\nObjectives: ${$("lv-nobj").value}\nTheory: ${$("lv-nth").value}\nTopics: ${$("lv-topics").value||"(syllabus)"}`;
       const raw=await chat(system,user,12000); const sec=splitSections(raw);
       store.level={obj:sec.obj||raw, th:sec.th, ans:(sec.ans+"\n"+sec.theoryAns).trim()};
@@ -370,8 +438,16 @@ function wire(){
   if($("st-run")) $("st-run").onclick=async()=>{
     setStatus("st-status","Generating pack…"); $("st-run").disabled=true;
     try{
-      const system=`${PERSONA}\nHeaders:\n=== OBJECTIVE QUESTIONS ===\n=== THEORY QUESTIONS ===\n=== ANSWERS TO OBJECTIVES ===\n=== DETAILED THEORY ANSWERS ===\n=== STUDY COACH ===`;
-      const user=`Level: ${$("st-level").value}\nSubject: ${$("st-subject").value}\nMCQs: ${$("st-nobj").value}\nTheory: ${$("st-nth").value}\nNotes:\n${$("st-notes").value||"(syllabus)"}`;
+            let diff=($("st-diff")?.value||"Adaptive (progressive)");
+      if(String(diff).includes("Adaptive")){
+        const recent=(progress.history||[]).slice(-5).map(h=>h.percent).filter(x=>x!=null);
+        if(recent.length){
+          const avg=recent.reduce((a,b)=>a+b,0)/recent.length;
+          if(avg>=85) diff="Exam-stretch"; else if(avg>=70) diff="Advanced"; else if(avg>=50) diff="Intermediate"; else diff="Foundation";
+        }
+      }
+      const user=`Level: ${$("st-level").value}\nSubject: ${$("st-subject").value}\nMCQs: ${$("st-nobj").value}\nTheory: ${$("st-nth").value}\nDifficulty (progressive): ${diff}\nNotes:\n${$("st-notes").value||"(syllabus)"}`;
+      const system=`${PERSONA}${tertiaryPersonaBoost($("st-level")?.value)}\nHeaders:\n=== OBJECTIVE QUESTIONS ===\n=== THEORY QUESTIONS ===\n=== ANSWERS TO OBJECTIVES ===\n=== DETAILED THEORY ANSWERS ===\n=== STUDY COACH ===\nApply difficulty ladder: Foundation / Intermediate / Advanced / Exam-stretch. Requested: ${diff}.`;
       const raw=await chat(system,user,12000); const sec=splitSections(raw);
       store.practice={obj:sec.obj||raw, th:sec.th, ans:(sec.ans+"\n"+sec.theoryAns).trim(), coach:sec.coach||"Review weak items; space practice over days."};
       if($("st-obj")) $("st-obj").textContent=store.practice.obj;
@@ -419,7 +495,7 @@ function wire(){
     progress.history=progress.history||[];
     progress.history.push({when:new Date().toISOString().slice(0,16), percent, correct, total});
     progress.history=progress.history.slice(-50);
-    saveProgress();
+    saveProgress(); try{renderPerformance();}catch(e){}
     if($("cbt-result")){ $("cbt-result").style.display=""; $("cbt-result").textContent=`Score ${correct}/${total} (${percent}%)\n`+lines.join("\n"); }
     setStatus("cbt-status", auto?"TIME UP — marked":"Submitted", true);
   }
@@ -507,4 +583,9 @@ Support: barkingwoodintegratedltd@gmail.com · 07086394285 · WhatsApp +23470863
   renderProgress();
 }
 
-document.addEventListener("DOMContentLoaded", wire);
+if(typeof wire==="function"){ /* patched below */ }
+document.addEventListener("DOMContentLoaded", ()=>{
+  wire();
+  try{ renderPerformance(); }catch(e){}
+  if($("cbt-refresh-perf")) $("cbt-refresh-perf").onclick=()=>renderPerformance();
+});
